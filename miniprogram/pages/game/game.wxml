@@ -1,0 +1,88 @@
+<view class="container">
+  <view class="header">
+    <view class="score-box">
+      <text class="score-label">得分</text>
+      <text class="score-value">{{score}}</text>
+    </view>
+    <button class="btn-secondary restart-btn" bindtap="restartGame">重新开始</button>
+  </view>
+
+  <view class="card current-idiom-card" wx:if="{{currentIdiom}}">
+    <view class="label">当前成语</view>
+    <view class="idiom-word">{{currentIdiom.word}}</view>
+    <view class="idiom-pinyin">{{currentIdiom.pinyin}}</view>
+    <view class="idiom-meaning" wx:if="{{currentIdiom.meaning}}">{{currentIdiom.meaning}}</view>
+    <view class="need-char">
+      请输入以「<text class="highlight">{{currentIdiom.last_char}}</text>」({{currentIdiom.last_pinyin}}) 开头的成语
+    </view>
+  </view>
+
+  <view class="card input-card">
+    <view class="input-group">
+      <input
+        class="idiom-input"
+        placeholder="请输入成语..."
+        value="{{inputValue}}"
+        bindinput="onInput"
+        bindconfirm="onSubmit"
+        confirm-type="send"
+        maxlength="10"
+        disabled="{{gameOver}}"
+      />
+      <button
+        class="btn-primary submit-btn"
+        bindtap="onSubmit"
+        disabled="{{!inputValue || loading || gameOver}}"
+      >
+        {{loading ? '提交中...' : '提交'}}
+      </button>
+    </view>
+    <view class="hint-row">
+      <button class="hint-btn" bindtap="showHint" disabled="{{loading || gameOver}}">
+        💡 提示
+      </button>
+    </view>
+  </view>
+
+  <view class="message-box {{resultType}}" wx:if="{{message}}">
+    <text>{{message}}</text>
+  </view>
+
+  <view class="hint-card card" wx:if="{{hints.length > 0}}">
+    <view class="hint-title">参考成语（{{hints.length}}个）</view>
+    <view class="hint-list">
+      <view class="hint-item" wx:for="{{hints}}" wx:key="id" bindtap="useHint" data-word="{{item.word}}">
+        <text class="hint-word">{{item.word}}</text>
+        <text class="hint-pinyin">{{item.pinyin}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card history-card" wx:if="{{history.length > 0}}">
+    <view class="history-title">接龙记录（{{history.length}}条）</view>
+    <scroll-view class="history-scroll" scroll-y="{{true}}">
+      <view
+        class="history-item {{item.is_system ? 'system' : 'user'}}"
+        wx:for="{{history}}"
+        wx:key="idiom"
+      >
+        <view class="history-badge">{{item.is_system ? '系统' : '我'}}</view>
+        <view class="history-content">
+          <view class="history-word">{{item.idiom}}</view>
+          <view class="history-pinyin">{{item.pinyin}}</view>
+          <view class="history-meaning" wx:if="{{item.meaning}}">{{item.meaning}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="game-over-modal" wx:if="{{gameOver}}">
+    <view class="modal-content">
+      <view class="modal-title">{{winner === 'user' ? '🎉 恭喜你赢了！' : '游戏结束'}}</view>
+      <view class="modal-score">最终得分：{{score}} 分</view>
+      <view class="modal-round">接龙回合：{{roundCount}} 轮</view>
+      <button class="btn-primary modal-btn" bindtap="restartGame">再来一局</button>
+      <button class="btn-secondary modal-btn" bindtap="goHome">返回首页</button>
+    </view>
+  </view>
+</view>
